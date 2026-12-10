@@ -1,6 +1,6 @@
-# Contributing to data-science-ml-specialist
+# Contributing to SeniorDS
 
-Thank you for your interest in improving `data-science-ml-specialist`! We welcome contributions that improve ML guardrails, add evaluation metrics, and enhance coding agent integration.
+Thank you for your interest in improving `SeniorDS`! We welcome contributions that improve ML guardrails, add evaluation metrics, and enhance coding agent integration.
 
 ## Core Principles
 

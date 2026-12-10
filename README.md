@@ -1,12 +1,18 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="data-science-ml-specialist logo" width="80" height="80">
+  <img src="assets/logo.svg" alt="SeniorDS logo" width="80" height="80">
 </p>
 
-<h1 align="center">data-science-ml-specialist</h1>
+<h1 align="center">SeniorDS</h1>
 
 <p align="center">
-  <b>An agent skill for tabular machine learning that refuses to fool you.</b><br>
-  Leakage guards, tested helpers, and honest reporting, packaged as a drop-in skill for your coding agent.
+  <b>Promote your coding agent to Senior Data Scientist.</b><br>
+  Other skills tell your agent to <i>act</i> senior. SeniorDS makes it <i>prove</i> it.
+</p>
+
+<p align="center">
+  Hand it a data project and it works like a senior on your team: frames the problem,
+  audits the data, designs leak-free evaluation, baselines before modeling, validates
+  honestly, and ships a report you can defend in the room. End to end.
 </p>
 
 <p align="center">
@@ -17,17 +23,29 @@
   <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-22D3EE">
 </p>
 
+```bash
+npx skills add turki013/seniords
+```
+
+Then hand it a project:
+
+> **Senior mode:** take `data/churn.csv`, own this end to end — audit it, check for
+> leakage, build and validate a model, and produce the `reports/` folder.
+
+Works with Claude Code, Codex, OpenCode, Antigravity, and any agent that reads
+`SKILL.md`. Manual install paths are [below](#install).
+
 <p align="center">
-  <img src="assets/demo.gif" alt="Demo" width="760">
+  <img src="assets/demo.gif" alt="SeniorDS demo" width="760">
 </p>
 
 ---
 
 ## Why this exists
 
-Most AI-generated ML work fails in the same quiet ways: a feature that leaks the target, a random split on time-ordered data, a metric nobody can reproduce, a README that says "state-of-the-art" with no evidence.
+Your coding agent is a junior data scientist: fast, confident, and happy to hand you a leaky feature, a random split on time-ordered data, a metric nobody can reproduce, and a README that says "state-of-the-art" with no evidence.
 
-This skill gives your agent a working discipline instead of a vibe:
+SeniorDS is the senior who reviews that work before it reaches you — and does the project properly in the first place:
 
 - **Prevent leakage by default**, not after the score looks too good.
 - **Make results verifiable**: numbers come from pipeline code, never from hand edits.
@@ -36,10 +54,12 @@ This skill gives your agent a working discipline instead of a vibe:
 
 ## Two modes
 
+Senior mode is the job. Lite mode is the hallway chat.
+
 | Mode | When it runs | What you get |
 |---|---|---|
-| **Lite** (default) | Any normal message | Fast, direct answers with a few always-on guardrails |
-| **Senior** | Your message, line, or sentence starts with `/Senior` or  `Senior mode` (or `سينيور مود`), or you explicitly ask to run a project end-to-end | Full multi-phase workflow: data contracts, splits, experiments, reports, deliverables gate |
+| **Senior** | Your message, line, or sentence starts with `/Senior` or `Senior mode` (or `سينيور مود`), or you explicitly ask to run a project end-to-end | A senior data scientist owns the project: framing, data audit, evaluation design, experiments, validation, production checks, final report, deliverables gate |
+| **Lite** (default) | Any normal message | Fast, direct answers with the same always-on guardrails: split before fitting, dedupe check, no tuning on test, no invented numbers |
 
 ```text
 Senior mode: take data/churn.csv, build a baseline, check for leakage,
@@ -49,7 +69,7 @@ and produce the reports/ folder.
 ## What's inside
 
 ```text
-data-science-ml-specialist/
+seniords/
 ├── SKILL.md                 # the skill: modes, guardrails, anti-hype rules, Senior playbook
 ├── references/              # playbooks, helper index, fixtures, templates, contracts, deployment checklist
 ├── scripts/
@@ -87,11 +107,11 @@ test that proves the matching guard fires on the file:
 `pytest tests/test_example_*.py` runs the guards on them. Details and the senior lesson behind each
 fixture: [references/datasets.md](references/datasets.md). They are test fixtures, not a benchmark.
 
-## 📊 Empirical Benchmark: Vanilla Coding Agent vs. Agent + Skill
+## Demonstration: vanilla agent vs. agent + SeniorDS
 
-We benchmarked an end-to-end customer churn classification task on tabular data containing repeated entity records (`customer_id`), missing numeric values (`age`, `monthly_spend`), and 1,200 rows. The goal was to observe behavioral differences between an unguided coding agent and an agent enforced by `data-science-ml-specialist` in Senior Mode.
+We benchmarked an end-to-end customer churn classification task on tabular data containing repeated entity records (`customer_id`), missing numeric values (`age`, `monthly_spend`), and 1,200 rows. The goal was to observe behavioral differences between an unguided coding agent and an agent enforced by `SeniorDS` in Senior Mode.
 
-| Dimension | Vanilla Coding Agent | Agent + `data-science-ml-specialist` |
+| Dimension | Vanilla Coding Agent | Agent + `SeniorDS` |
 |---|---|---|
 | **Pipeline Architecture** | Single ad-hoc script with hardcoded local paths | Encapsulated `ColumnTransformer` + production-grade pipeline directory structure |
 | **Baseline Ladder** | Single model execution | Formal ladder (Dummy 0.5000 → Logistic Regression 0.6734 → Default LightGBM 0.6146 → Regularized LightGBM 0.6658) |
@@ -101,7 +121,7 @@ We benchmarked an end-to-end customer churn classification task on tabular data 
 | **Verification & Tests** | 0 tests run | This repo's suite: **225 passed, 2 skipped, 0 failed** (Python 3.14 / Windows locally; CI runs the same suite on 3.10-3.13, Ubuntu and Windows) + report linter on every report |
 | **Deliverables & Audits** | 1 standalone Python file | 4 production markdown reports (Brief, Audit, Card, Final Report) + serialized joblib artifact |
 
-### Scope of this comparison (read before quoting it)
+### Scope of this demonstration (read before quoting it)
 
 The two rows above come from a run on a **separate churn project that is not part of this repository**; only the terminal captures are kept in `assets/`. The counts in the *Verification & Tests* row are the only numbers here taken from **this** repository, and you can reproduce them:
 
@@ -117,76 +137,96 @@ Everything else in this repo (helpers, tests, reports gate, frozen-set hash) is 
 
 ![Vanilla Agent benchmark](assets/without_skill.png)
 
-#### ✅ Agent + data-science-ml-specialist: Production Lifecycle (results provenance, full audit)
+#### ✅ Agent + SeniorDS: Production Lifecycle (results provenance, full audit)
 
 ![Agent + skill benchmark](assets/with_Skill.png)
 
 > **Key engineering takeaway:** Vanilla coding agents can generate plausible code that leaks distributions and skips statistical verification; equipping the agent with this skill enforces test-driven machine learning engineering with behavioral guarantees.
 
-## Install the skill
+## Install
 
-### Option 1: One-Prompt Install (Easiest)
+### Option 1: Skills CLI (easiest)
 
-Paste this prompt directly into your agent (Claude Code, OpenCode, Roo Code, etc.):
+```bash
+npx skills add turki013/seniords
+```
 
-> "Clone https://github.com/turki013/data-science-ml-specialist and install it into your skills directory."
+### Option 2: One-prompt install
 
----
+Paste this prompt directly into your agent (Claude Code, Codex, OpenCode, etc.):
 
-### Option 2: Manual Installation
+> "Clone https://github.com/turki013/seniords and install it into your skills directory."
+
+### Option 3: Manual installation
 
 First, clone the repository:
 ```bash
-git clone https://github.com/turki013/data-science-ml-specialist.git 
-cd data-science-ml-specialist
+git clone https://github.com/turki013/seniords.git 
+cd seniords
 ```
 Then copy it to your preferred agent directory:
 
-## Claude Code
+#### Claude Code
 Linux / macOS:
 ```bash
 mkdir -p ~/.claude/skills
-cp -r . ~/.claude/skills/data-science-ml-specialist
+cp -r . ~/.claude/skills/seniords
 ```
 Windows (PowerShell):
 ```bash
 New-Item -ItemType Directory -Force -Path "$HOME\.claude\skills"
-Copy-Item -Recurse -Force . "$HOME\.claude\skills\data-science-ml-specialist"
+Copy-Item -Recurse -Force . "$HOME\.claude\skills\SeniorDS"
 ```
-# OpenCode
+#### Codex
+
+Linux / macOS:
+
+```bash
+mkdir -p ~/.codex/skills
+cp -r . ~/.codex/skills/seniords
+```
+
+Windows (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME\.codex\skills"
+Copy-Item -Recurse -Force . "$HOME\.codex\skills\seniords"
+```
+
+#### OpenCode
 Linux / macOS:
 ```bash
 mkdir -p ~/.opencode/skills
-cp -r . ~/.opencode/skills/data-science-ml-specialist
+cp -r . ~/.opencode/skills/seniords
 ```
 Windows (PowerShell):
 ```bash
 New-Item -ItemType Directory -Force -Path "$HOME\.opencode\skills"
-Copy-Item -Recurse -Force . "$HOME\.opencode\skills\data-science-ml-specialist"
+Copy-Item -Recurse -Force . "$HOME\.opencode\skills\SeniorDS"
 ```
 
-# Antigravity
+#### Antigravity
 
 Linux / macOS:
 ```bash
 mkdir -p ~/.antigravity/skills
-cp -r . ~/.antigravity/skills/data-science-ml-specialist
+cp -r . ~/.antigravity/skills/seniords
 ```
 Windows (PowerShell):
 ```bash
 New-Item -ItemType Directory -Force -Path "$HOME\.antigravity\skills"
-Copy-Item -Recurse -Force . "$HOME\.antigravity\skills\data-science-ml-specialist"
+Copy-Item -Recurse -Force . "$HOME\.antigravity\skills\SeniorDS"
 ```
-# Project / Workspace level (any agent)
+#### Project / workspace level (any agent)
 Linux / macOS:
 ```bash
 mkdir -p .skills
-cp -r . .skills/data-science-ml-specialist
+cp -r . .skills/seniords
 ```
 Windows (PowerShell):
 ```bash
 New-Item -ItemType Directory -Force -Path ".skills"
-Copy-Item -Recurse -Force . ".skills\data-science-ml-specialist"
+Copy-Item -Recurse -Force . ".skills\SeniorDS"
 ```
 
 ## Use the tooling in a project
