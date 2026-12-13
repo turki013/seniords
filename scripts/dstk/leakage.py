@@ -145,9 +145,33 @@ def assert_label_shuffle_near_chance(result: dict, chance: float, tolerance: flo
                              f"the procedure leaks label information")
 
 
+def feature_availability_audit(X: pd.DataFrame, available_at: Optional[pd.DataFrame] = None,
+                               cutoff: Optional[pd.Series] = None) -> pd.DataFrame:
+    """Compare each feature's first availability with each row's prediction cutoff.
+
+    Supply timestamps from source records, indexed like X. A value available at the cutoff
+    is usable. Missing evidence leaves leakage undecided unless a late value is observed.
+    """
+    rows = []
+    deadlines = cutoff.reindex(X.index) if cutoff is not None else None
+    for feature in X.columns:
+        if deadlines is not None and available_at is not None and feature in available_at:
+            times = available_at[feature].reindex(X.index)
+            known = times.notna() & deadlines.notna()
+            if known.any() and (times[known] > deadlines[known]).any():
+                rows.append((feature, "late", True, "Available after the prediction cutoff"))
+                continue
+            if len(known) and known.all():
+                rows.append((feature, "available", False, ""))
+                continue
+        rows.append((feature, "unknown", pd.NA, "Confirm availability with the data owner"))
+    audit = pd.DataFrame(rows, columns=["feature", "provenance", "leakage", "warning"])
+    return audit.astype({"leakage": "boolean"})
+
+
 def single_feature_auc_scan(X: pd.DataFrame, y, top: int = 10, flag_above: float = 0.95) -> pd.DataFrame:
-    """Binary targets only: per-feature AUC (direction-free). Very high values suggest a
-    target-derived or post-outcome column; investigate before modeling."""
+    """Binary targets only: per-feature AUC (direction-free). The flag measures predictive
+    strength only. Check timing separately with feature_availability_audit."""
     y = np.asarray(y)
     n_classes = len(np.unique(y))
     if n_classes != 2:

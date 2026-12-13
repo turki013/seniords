@@ -5,7 +5,7 @@ does, which formula it implements, and what it refuses to do. No code is duplica
 the module, and `tests/test_reference_docs.py` fails if one comes back.
 
 - Naming: `drift.py::psi_status` style tokens below mean `scripts/dstk/<module>.py`. Every name is checked against
-  the code, and **every public helper in every module must appear here** (81 of them), so the index cannot fall
+  the code, and **every public helper in every module must appear here** (82 of them), so the index cannot fall
   behind.
 - Setup: `pip install numpy pandas scikit-learn scipy`; put `scripts/` on `PYTHONPATH`, or copy `scripts/dstk/` into
   your project as `dstk/`.
@@ -53,7 +53,8 @@ the module, and `tests/test_reference_docs.py` fails if one comes back.
 | `leakage.py::label_shuffle_procedure` | Run a **whole** modeling procedure (selection, tuning, encoding) on permuted labels; `score_fn(y) -> float` must include every step that touches labels. |
 | `leakage.py::label_shuffle_check` | The same, for a pipeline-contained estimator: cross-validated score on real vs permuted labels. |
 | `leakage.py::assert_label_shuffle_near_chance` | One-sided: only a permuted score **above** chance + tolerance is a leak. A below-chance score is a flexible model on noise, not evidence of leakage. |
-| `leakage.py::single_feature_auc_scan` | Binary targets only: per-feature (direction-free) AUC, flag ≥ `flag_above` (default 0.95). A column at 1.00 is the label. |
+| `leakage.py::single_feature_auc_scan` | Binary targets only: per-feature (direction-free) AUC, flag ≥ `flag_above` (default 0.95). Even perfect separation needs a separate availability check. |
+| `leakage.py::feature_availability_audit(X, available_at, cutoff)` | Pass a DataFrame of first availability timestamps and a Series of prediction cutoffs indexed like X. Any late value flags leakage. Complete evidence at or before cutoff passes. Otherwise report `unknown` and confirm with the data owner. |
 | `leakage.py::adversarial_validation` | Classifier separating train from test; AUC ≈ 0.5 means similar, above ~0.7 means material shift; returns the top shifting features. |
 | `leakage.py::canonical_fingerprint` | SHA-256 of a canonical text rendering (column names, then every row; floats via `repr`, missing as `nan`). Stable across pandas versions, dtypes and line endings — use it for frozen sets. |
 | `leakage.py::frame_fingerprint` | pandas hashing, faster, **environment-dependent**: fine within one run, do not commit it as a constant. |

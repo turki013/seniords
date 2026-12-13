@@ -11,6 +11,7 @@ Generate this table from the pipeline output (`reports/results.json`, section `a
 ## Findings
 - Period the data represents and the evidence for it: TODO(fill)
 - Leakage suspects checked (post-outcome columns, ids, single-feature AUC): TODO(fill)
+- Feature availability at prediction time (`feature_availability_audit`). List late features and confirm any `unknown` provenance with the data owner: TODO(fill)
 - Duplicates (exact and near) and how they were grouped: TODO(fill)
 - Missingness per column and treatment (no silent constants): TODO(fill)
 - Outliers: rule, count, decision: TODO(fill)

@@ -156,6 +156,53 @@ def test_label_shuffle_passes_when_selection_is_inside_the_pipeline():
     L.assert_label_shuffle_near_chance(res, chance=0.5, tolerance=0.12)
 
 
+@pytest.fixture
+def paired_signals():
+    y = np.array([0, 1, 0, 1])
+    X = pd.DataFrame({"a": [0.1, 0.8, 0.2, 0.9], "b": [2, 9, 1, 8]})
+    cutoff = pd.Series(pd.date_range("2025-01-01", periods=len(y)))
+    outcome = cutoff + pd.Timedelta(hours=1)
+    times = pd.DataFrame({"a": cutoff - pd.Timedelta(minutes=1), "b": outcome + pd.Timedelta(minutes=1)})
+    return X, y, times, cutoff
+
+
+def test_equal_auc_does_not_imply_equal_availability(paired_signals):
+    X, y, times, cutoff = paired_signals
+    assert L.single_feature_auc_scan(X, y)["auc"].tolist() == [1.0, 1.0]
+    audit = L.feature_availability_audit(X, times, cutoff).set_index("feature")
+    assert audit.loc["a", "provenance"] == "available"
+    assert not audit.loc["a", "leakage"]
+    assert audit.loc["b", "provenance"] == "late"
+    assert audit.loc["b", "leakage"]
+
+
+def test_available_exactly_at_prediction_cutoff(paired_signals):
+    X, _, times, cutoff = paired_signals
+    audit = L.feature_availability_audit(X, times.assign(a=cutoff), cutoff).set_index("feature")
+    assert audit.loc["a", "provenance"] == "available"
+    assert not audit.loc["a", "leakage"]
+
+
+def test_leakage_mask_selects_only_confirmed_late_features(paired_signals):
+    X, _, times, cutoff = paired_signals
+    audit = L.feature_availability_audit(X, times.drop(columns="a"), cutoff)
+    assert audit[audit["leakage"]]["feature"].tolist() == ["b"]
+    assert audit["leakage"].dtype == pd.BooleanDtype()
+
+
+def test_missing_evidence_requires_confirmation(paired_signals):
+    X, _, times, cutoff = paired_signals
+    for evidence in (None, times.drop(columns="a"), times.assign(a=np.nan), times.iloc[1:]):
+        audit = L.feature_availability_audit(X, evidence, cutoff).set_index("feature")
+        assert audit.loc["a", "provenance"] == "unknown"
+        assert pd.isna(audit.loc["a", "leakage"])
+        assert "data owner" in audit.loc["a", "warning"]
+    assert (L.feature_availability_audit(X, times)["provenance"] == "unknown").all()
+    # One observed late value is enough even if other rows lack timestamps.
+    partial = L.feature_availability_audit(X, times.iloc[1:], cutoff).set_index("feature")
+    assert partial.loc["b", "leakage"]
+
+
 def test_single_feature_auc_scan_flags_target_proxy():
     rng = np.random.default_rng(1)
     y = rng.integers(0, 2, 500)
