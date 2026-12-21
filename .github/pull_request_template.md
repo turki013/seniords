@@ -6,3 +6,4 @@ Briefly describe the changes introduced by this pull request.
 - [ ] Metric updates are deterministic and written directly to `results.json`.
 - [ ] Local tests/linters pass without errors (`scripts/lint_report.py`).
 - [ ] Documentation / `SKILL.md` updated if relevant.
+- [ ] Added one line under `[Unreleased]` in `CHANGELOG.md` (skip for typo-only changes).
