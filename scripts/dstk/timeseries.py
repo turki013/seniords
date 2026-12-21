@@ -23,9 +23,15 @@ def smape(y_true, y_pred) -> float:
 
 
 def wape(y_true, y_pred) -> float:
-    """Weighted absolute percentage error in percent: sum|error| / sum|actual|."""
+    """Weighted absolute percentage error in percent: 100 * sum|error| / sum|actual|.
+
+    Raises ValueError if the sum of absolute actual values is zero.
+    """
     a, f = np.asarray(y_true, float), np.asarray(y_pred, float)
-    return float(100 * np.abs(a - f).sum() / np.abs(a).sum())
+    denom = np.abs(a).sum()
+    if denom == 0:
+        raise ValueError("WAPE undefined when the sum of absolute actual values is zero")
+    return float(100 * np.abs(a - f).sum() / denom)
 
 
 def mase(y_true, y_pred, y_train, season: int = 1) -> float:

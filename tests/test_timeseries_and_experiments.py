@@ -17,6 +17,16 @@ def test_seasonal_naive_and_metrics_by_hand():
         T.mase([1], [1], [5, 5, 5])
 
 
+@pytest.mark.parametrize("forecast", [[0, 0], [1, -2]])
+def test_wape_undefined_when_all_actuals_are_zero(forecast):
+    with pytest.raises(ValueError, match="WAPE.*sum of absolute actual values is zero"):
+        T.wape([0, 0], forecast)
+
+
+def test_wape_with_zero_and_signed_actuals():
+    assert T.wape([-2, 0, 2], [-1, 1, 2]) == pytest.approx(50.0)
+
+
 def test_rolling_origin_splits_are_expanding_and_never_overlap_future():
     sp = T.rolling_origin_splits(100, initial=60, horizon=10)
     assert len(sp) == 4

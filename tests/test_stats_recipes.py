@@ -29,8 +29,15 @@ def test_bootstrap_ci_covers_true_mean_is_reproducible_and_shrinks_with_n():
 def test_bootstrap_ci_handles_nan_and_empty():
     est, lo, hi = S.bootstrap_ci([1.0, 2.0, np.nan, 3.0], np.median)
     assert est == 2.0
-    with pytest.raises(ValueError):
-        S.bootstrap_ci([np.nan])
+    assert (est, lo, hi) == S.bootstrap_ci([1.0, 2.0, 3.0], np.median)
+    with pytest.raises(ValueError, match="no finite values"):
+        S.bootstrap_ci([np.nan, np.nan])
+
+
+@pytest.mark.parametrize("value", [np.inf, -np.inf])
+def test_bootstrap_ci_rejects_infinity(value):
+    with pytest.raises(ValueError, match="bootstrap_ci.*infinity"):
+        S.bootstrap_ci([1.0, np.nan, value])
 
 
 def test_paired_comparison_verdicts():

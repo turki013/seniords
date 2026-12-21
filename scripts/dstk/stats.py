@@ -25,9 +25,13 @@ def _boot_stats(x: np.ndarray, stat: Callable, n_boot: int, rng: np.random.Gener
 def bootstrap_ci(values: Iterable[float], stat: Callable = np.mean, n_boot: int = 10_000,
                  alpha: float = 0.05, seed: int = 42) -> Tuple[float, float, float]:
     """Percentile bootstrap CI for stat(values). `stat` must accept an `axis` argument
-    (np.mean, np.median, np.std, ...). Returns (estimate, lo, hi). NaNs are dropped."""
+    (np.mean, np.median, np.std, ...). Returns (estimate, lo, hi). NaNs are dropped.
+    Raises ValueError for either sign of infinity or if no observations remain.
+    """
     x = np.asarray(list(values), dtype=float)
     x = x[~np.isnan(x)]
+    if np.isinf(x).any():
+        raise ValueError("bootstrap_ci: values contain positive or negative infinity")
     if x.size == 0:
         raise ValueError("bootstrap_ci: no finite values")
     rng = np.random.default_rng(seed)
