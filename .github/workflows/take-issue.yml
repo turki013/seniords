@@ -56,5 +56,5 @@ jobs:
               owner,
               repo,
               issue_number,
-              body: `Assigned to you, @${commenter}! Thanks for contributing. 🚀`,
+              body: `Assigned to you, @${commenter}! Thanks for contributing. 🚀\n\nBefore you start, please make sure to read our [CONTRIBUTING.md](https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md) guidelines.\n\n**Heads up:** You have **7 days** to open a PR linked to this issue (e.g. \`Closes #${issue_number}\`). If no PR is opened within a week, it will be automatically unassigned—though you're always welcome to claim it again with \`/take\` if it's still open!`,
             });
