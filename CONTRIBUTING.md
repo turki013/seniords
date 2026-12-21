@@ -37,6 +37,7 @@ deliberate, reviewed decision, not an accident.
 3. If modifying Python scripts, ensure `scripts/lint_report.py` and `scripts/init_reports.py` execute cleanly without external unpinned dependencies.
 4. Keep commit messages clear (e.g., `feat: add check for target distribution shift`).
 5. Open a Pull Request against `main`.
+6. Add your change to `CHANGELOG.md` (see the instructions at the top of that file).
 
 ## Code of Conduct
 
