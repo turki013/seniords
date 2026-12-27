@@ -27,6 +27,7 @@ HOW TO ADD YOUR CHANGE (in the same PR as your code)
 
 ### Fixed
 - Guard undefined WAPE and infinite bootstrap values, with edge-case tests (#11) @Sumit-tech01
+- Compare group-blind and group-aware training on matched test rows and equal training sizes (issue #7) @Sumit-tech01
 
 ### Security
 

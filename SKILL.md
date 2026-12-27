@@ -184,7 +184,7 @@ Output: a short Data Audit (template in `references/templates.md`) listing issue
 3. Importance sanity: the top features must make domain sense.
 4. Duplicate/group check across the split.
 5. Run `dstk.leakage.feature_availability_audit` against the prediction cutoff. Classify each feature as `available`, `late` or `unknown` and confirm `unknown` cases with the data owner.
-6. **Split leakage gap:** run the SAME model on the SAME rows with a random split and with a grouped split (`dstk.splitgap.split_leakage_gap`) and record both numbers in `results.json`. Expected: grouped loss is equal or higher. If the grouped split looks clearly EASIER (`assert_no_reversed_gap` fails), the two evaluations differ in something else (rows filtered differently, a bug); do not report a headline number until that is explained.
+6. **Split leakage gap:** use `dstk.splitgap.split_leakage_gap` to score the SAME model on identical held-out rows, comparing equal-size group-blind and group-aware training sets; record both losses, row counts and group-overlap counts in `results.json`. Expected: grouped loss is equal or higher. The gap is diagnostic evidence, not a causal estimate of leakage. If the grouped split looks clearly EASIER (`assert_no_reversed_gap` fails), investigate sampling variation and training composition before reporting a headline number.
 
 Use one shared `split_frame()` helper so every script and notebook evaluates the same rows. Recipes and runnable checks: `references/stats-recipes.md`, `tests/test_data_leakage.py`.
 

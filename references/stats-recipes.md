@@ -125,8 +125,19 @@ level, test size) which the pipeline reads, so they can be quoted without duplic
 
 | API | Contract |
 |---|---|
-| `splitgap.py::split_leakage_gap` | The **same** model on the same rows, evaluated with a random split and a grouped split, repeated; returns mean losses, `gap`, and `gap_pct` (`inf` when the random loss is 0, i.e. perfect memorization). |
-| `splitgap.py::assert_no_reversed_gap` | Fail when the grouped split is more than `tolerance` (relative) **easier** than the random one: then the two evaluations differ in something else and no headline number is trustworthy. |
+| `splitgap.py::split_leakage_gap` | The **same** model and identical test observations per repeat, with equally sized group-blind and group-aware training sets. Returns mean losses, `gap`, `gap_pct`, actual row counts and random-arm group overlap. |
+| `splitgap.py::assert_no_reversed_gap` | Fail when the grouped split is more than `tolerance` (relative) **easier** than the random one: investigate sampling variation, training composition and estimator randomness before interpreting the gap. |
+
+The splitter first holds out a fraction/count of groups (**test_size**). Within each held-out group it
+randomly selects half the rows, rounded up, for the common evaluation set. The group-aware arm
+excludes all held-out-group rows from training; the group-blind arm samples the same number of
+training rows from outside the common evaluation set, which may include siblings from held-out
+groups. Thus **test_size** no longer describes an exact row fraction: inspect **test_row_counts**,
+`train_row_counts` and `random_overlap_group_counts`. With singleton groups the training sets
+coincide. Both arms use the exact same test rows in the same order; the group-blind arm is an
+intentional diagnostic, not an honest group-disjoint estimate. Differences in training membership
+and sampling variability can still affect the result: report the gap as evidence consistent with
+leakage, not proof or a causal effect estimate. Fix the estimator's random seed for reproducibility.
 
 ## dstk/selection.py — the rule, declared before the test set
 
