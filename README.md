@@ -107,41 +107,37 @@ test that proves the matching guard fires on the file:
 `pytest tests/test_example_*.py` runs the guards on them. Details and the senior lesson behind each
 fixture: [references/datasets.md](references/datasets.md). They are test fixtures, not a benchmark.
 
-## Demonstration: vanilla agent vs. agent + SeniorDS
+## Benchmark
 
-We benchmarked an end-to-end customer churn classification task on tabular data containing repeated entity records (`customer_id`), missing numeric values (`age`, `monthly_spend`), and 1,200 rows. The goal was to observe behavioral differences between an unguided coding agent and an agent enforced by `SeniorDS` in Senior Mode.
+SeniorDS is evaluated with [Skill-Bench](https://github.com/turki013/SkillBench), a complete
+interactive TUI and paired CLI benchmark that compares a model with and without an agent skill on
+byte-identical datasets (SHA-256 verified), with deterministic scoring and paired cluster-bootstrap
+statistics. There is no LLM judge.
 
-| Dimension | Vanilla Coding Agent | Agent + `SeniorDS` |
-|---|---|---|
-| **Pipeline Architecture** | Single ad-hoc script with hardcoded local paths | Encapsulated `ColumnTransformer` + production-grade pipeline directory structure |
-| **Baseline Ladder** | Single model execution | Formal ladder (Dummy 0.5000 → Logistic Regression 0.6734 → Default LightGBM 0.6146 → Regularized LightGBM 0.6658) |
-| **Statistical Rigor** | Mean/std printout only | 95% Bootstrap CIs + Wilcoxon paired difference test vs baselines |
-| **Slice & Bias Analysis** | Omitted | Explicit demographic & behavior subgroup evaluation (age > 50, low spend, tenure segments) |
-| **Results Authenticity** | Unverified console stdout (`print`) | Machine-verifiable `results.json` + canonical SHA-256 literal hash tracking |
-| **Verification & Tests** | 0 tests run | This repo's suite: **225 passed, 2 skipped, 0 failed** (Python 3.14 / Windows locally; CI runs the same suite on 3.10-3.13, Ubuntu and Windows) + report linter on every report |
-| **Deliverables & Audits** | 1 standalone Python file | 4 production markdown reports (Brief, Audit, Card, Final Report) + serialized joblib artifact |
+Latest run (2026-12-29; seed `20261228`; 5 datasets x 5 repetitions = 25 paired units per contestant):
 
-### Scope of this demonstration (read before quoting it)
+| Contestant | Model | Skill | Total (95% CI) |
+|---|---|---:|---:|
+| SeniorAgent | Gemini Helium (Medium) | Yes | 0.884 `[0.819, 0.943]` |
+| Gemini Heli_base | Gemini Helium (Medium) | No | 0.905 `[0.822, 0.966]` |
+| SeniorAgent_low | Gemini Helium (Low) | Yes | 0.909 `[0.823, 0.971]` |
 
-The two rows above come from a run on a **separate churn project that is not part of this repository**; only the terminal captures are kept in `assets/`. The counts in the *Verification & Tests* row are the only numbers here taken from **this** repository, and you can reproduce them:
+**Verdict: no clear difference.** Medium with SeniorDS vs. the same model without it scored
+-0.021 `[-0.085, +0.036]` (Wilcoxon p = 0.1465), and Low with SeniorDS vs. Medium without it scored
++0.003 `[-0.003, +0.013]` (p = 0.3484). Both intervals cross zero, so this run does not establish
+that SeniorDS improves or harms the score; the second comparison also changes the effort level, so
+it is not a skill-only comparison.
+
+Full methodology, per-dataset results, and limitations: [BENCHMARK.md](BENCHMARK.md).
+To run the benchmark yourself, use the complete benchmark CLI in
+[turki013/SkillBench](https://github.com/turki013/SkillBench):
 
 ```bash
-pip install -r requirements-dev.txt && pytest
+git clone https://github.com/turki013/SkillBench.git
+cd SkillBench
+python -m skillbench selftest --reps 2   # offline, no API key needed
+python -m skillbench                     # interactive TUI
 ```
-
-Everything else in this repo (helpers, tests, reports gate, frozen-set hash) is reproducible from the code. The churn numbers are a demonstration, not a benchmark result.
-
-### Visual Proof
-
-#### ❌ Vanilla Agent: Ad-hoc Script (Console stdout, zero tests, hardcoded paths)
-
-![Vanilla Agent benchmark](assets/without_skill.png)
-
-#### ✅ Agent + SeniorDS: Production Lifecycle (results provenance, full audit)
-
-![Agent + skill benchmark](assets/with_Skill.png)
-
-> **Key engineering takeaway:** Vanilla coding agents can generate plausible code that leaks distributions and skips statistical verification; equipping the agent with this skill enforces test-driven machine learning engineering with behavioral guarantees.
 
 ## Install
 
@@ -287,9 +283,10 @@ Lint my README for unverified numbers.
 - A synthetic housing task used as the hook contract for the pytest suite
 - A real project: Riyadh house-price prediction with a train/test overfitting investigation
 
-No benchmark scores are claimed for the bundled example project: it is a test fixture, not a benchmark.
-The churn comparison above was run in a separate project that is not part of this repository, and only
-its terminal captures are included. Run `pytest` here and the example project yourself.
+The bundled example project is a test fixture, not a benchmark. Benchmark scores come from the
+paired Skill-Bench run summarized [above](#benchmark) and documented in [BENCHMARK.md](BENCHMARK.md),
+which also records the earlier churn demonstration and its scope. Run `pytest` here and the example
+project yourself.
 
 ## Contributing
 
