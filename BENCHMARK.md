@@ -98,6 +98,7 @@ lives at [turki013/SkillBench](https://github.com/turki013/SkillBench).
 ```bash
 git clone https://github.com/turki013/SkillBench.git
 cd SkillBench
+python -m pip install -e .
 
 # 1) Launch the interactive TUI shell (live / slash-command autocomplete)
 python -m skillbench

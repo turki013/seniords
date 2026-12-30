@@ -135,6 +135,7 @@ To run the benchmark yourself, use the complete benchmark CLI in
 ```bash
 git clone https://github.com/turki013/SkillBench.git
 cd SkillBench
+python -m pip install -e .
 python -m skillbench selftest --reps 2   # offline, no API key needed
 python -m skillbench                     # interactive TUI
 ```
